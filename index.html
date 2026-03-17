@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Passarola Clicker - Memorial do Convento</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=EB+Garamond:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg: #05070d;
+        --gold: #d4af37;
+        --gold-soft: #b8962e;
+        --text: #e5e7eb;
+        --card: rgba(255, 255, 255, 0.04);
+        --muted: rgba(255, 255, 255, 0.65);
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px 16px;
+        background-color: #070c1e;
+        color: var(--text);
+        font-family: "EB Garamond", serif;
+        -webkit-font-smoothing: antialiased;
+        text-align: center;
+      }
+
+      .game {
+        max-width: 1100px;
+        margin: 40px auto;
+        backdrop-filter: blur(6px);
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        justify-content: center;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        font-family: "Cinzel", serif;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      h5 {
+        font-family: "Cinzel", serif;
+        letter-spacing: 0.8px;
+      }
+
+      .panel {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 20px;
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+      }
+
+      .progress {
+        height: 26px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .progress-bar {
+        transition: width 0.4s ease;
+        font-weight: 600;
+      }
+
+      button {
+        margin: 6px 0;
+        border-radius: 10px !important;
+        font-weight: 600;
+        transition: all 0.25s ease;
+        font-family:
+          "Montserrat",
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      .btn-warning {
+        background: linear-gradient(145deg, var(--gold), #8b6b1f);
+        border: none;
+        color: #111;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+      }
+
+      .btn-warning:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+      }
+
+      .btn-outline-light {
+        border: 1px solid rgba(212, 175, 55, 0.5);
+        color: var(--gold);
+        background: rgba(0, 0, 0, 0.3);
+      }
+
+      .btn-outline-light:hover {
+        background: rgba(212, 175, 55, 0.12);
+      }
+
+      .btn-success {
+        background: linear-gradient(140deg, #15803d, #16a34a);
+        border: none;
+      }
+
+      .personagem {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+        border-radius: 10px;
+        background: linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.03),
+          rgba(0, 0, 0, 0.5)
+        );
+        border: 1px solid rgba(212, 175, 55, 0.15);
+      }
+
+      .personagem img {
+        width: 64px;
+        height: 64px;
+        object-fit: cover;
+        border-radius: 8px;
+        transition:
+          filter 0.25s,
+          transform 0.25s,
+          box-shadow 0.25s;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+      }
+
+      .personagem.locked img {
+        filter: grayscale(1) contrast(0.9) brightness(0.8);
+        opacity: 0.6;
+        box-shadow: none;
+      }
+
+      .personagem.unlocked {
+        border: 1px solid var(--gold);
+        box-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
+      }
+
+      .personagem.unlocked img {
+        transform: scale(1.02);
+      }
+
+      .historia {
+        color: var(--gold);
+        font-weight: 600;
+      }
+
+      .meta {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .coin-count {
+        font-weight: 700;
+        color: var(--gold);
+        font-size: 1.6rem;
+      }
+
+      .grid-2 {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      @media (min-width: 768px) {
+        .grid-2 {
+          display: grid;
+          grid-template-columns: 1fr 380px;
+          gap: 18px;
+          align-items: start;
+        }
+      }
+
+      #histTexto {
+        min-height: 80px;
+        font-size: 1rem;
+        line-height: 1.5;
+      }
+
+      #btnVoar {
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      #btnMaterial {
+        background: linear-gradient(135deg, #334155, #0f172a);
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      #btnMaterial:hover {
+        box-shadow: 0 0 18px rgba(148, 163, 184, 0.9);
+        transform: translateY(-1px) scale(1.02);
+      }
+
+      #btnVontade {
+        background: linear-gradient(135deg, #0369a1, #0ea5e9);
+        border: 1px solid rgba(56, 189, 248, 0.9);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      #btnVontade:hover {
+        box-shadow: 0 0 18px rgba(56, 189, 248, 0.9);
+        transform: translateY(-1px) scale(1.02);
+      }
+
+      #btnComida {
+        background: linear-gradient(135deg, #6b21a8, #a855f7);
+        border: 1px solid rgba(216, 180, 254, 0.8);
+      }
+
+      #btnComida:hover {
+        box-shadow: 0 0 18px rgba(216, 180, 254, 0.9);
+        transform: translateY(-1px) scale(1.02);
+      }
+
+      #btnVoar {
+        background: radial-gradient(circle at top, #f97316, #b91c1c);
+        border: 1px solid rgba(248, 250, 252, 0.8);
+        text-shadow: 0 0 8px rgba(15, 23, 42, 0.8);
+        box-shadow: 0 0 25px rgba(248, 113, 113, 0.9);
+      }
+
+      #btnVoar:hover {
+        transform: translateY(-1px) scale(1.05);
+        box-shadow: 0 0 35px rgba(248, 113, 113, 1);
+      }
+      .page-footer {
+        background-color: #070c1e;
+        height: 40px;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container game">
+      <header>
+        <div style="text-align: right">
+          <h1>✈️ A Passarola</h1>
+          <div class="meta">
+            Uma máquina de vontades humanas — inspirado em "Memorial do
+            Convento"
+          </div>
+        </div>
+      </header>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <div class="meta">Moedas</div>
+              <div class="coin-count" id="moedas">0</div>
+            </div>
+            <div>
+              <div class="meta">Vontades</div>
+              <div id="cliques">0</div>
+            </div>
+          </div>
+
+          <button id="btnMoeda" class="btn btn-warning w-100 mb-2">
+            Ganhar moeda
+          </button>
+
+          <hr />
+
+          <h5>Personagens</h5>
+
+          <div class="personagem unlocked mb-2" id="cardPadre">
+            <img
+              src="data:image/svg+xml;utf8,
+            <svg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 24 24' fill='none' stroke='%23f8fafc' stroke-width='1.2'>
+              <rect x='3' y='3' width='18' height='18' rx='3' fill='%230b1220'/>
+              <path d='M12 4v6' stroke='%23facc15'/>
+              <path d='M9 7h6' stroke='%23facc15'/>
+              <circle cx='12' cy='14' r='3.2' stroke='%23f8fafc'/>
+            </svg>"
+              alt="Padre"
+            />
+            <div style="text-align: left">
+              <div style="font-weight: 700">Padre Bartolomeu</div>
+              <div class="meta">Inventor — razão contra o dogma</div>
+            </div>
+          </div>
+
+          <button id="btnBaltasar" class="btn btn-outline-light w-100 mb-2">
+            Desbloquear Baltasar (50 moedas)
+          </button>
+          <div class="personagem locked mb-2" id="cardBaltasar">
+            <img
+              src="data:image/svg+xml;utf8,
+            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='128' height='128'>
+              <rect width='24' height='24' rx='4' fill='%230b1220'/>
+              <path d='M6 20v-4a4 4 0 014-4h4a4 4 0 014 4v4' stroke='%23f8fafc' stroke-width='1.2' fill='none'/>
+              <path d='M8 10a4 4 0 018 0' stroke='%23f8fafc' stroke-width='1.2' fill='none'/>
+              <path d='M5 6h14' stroke='%23facc15' stroke-width='1.1'/>
+            </svg>"
+              alt="Baltasar"
+            />
+            <div style="text-align: left">
+              <div style="font-weight: 700">Baltasar Sete-Sóis</div>
+              <div class="meta">Força, trabalho e resistência</div>
+            </div>
+          </div>
+
+          <button id="btnBlimunda" class="btn btn-outline-light w-100 mb-2">
+            Desbloquear Blimunda (100 moedas)
+          </button>
+          <div class="personagem locked" id="cardBlimunda">
+            <img
+              src="data:image/svg+xml;utf8,
+            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='128' height='128'>
+              <rect width='24' height='24' rx='4' fill='%230b1220'/>
+              <path d='M12 3c2 2 4 2 6 4s2 4 0 6-4 2-6 4-4 2-6 0-2-4 0-6 4-2 6-4z' stroke='%23f8fafc' stroke-width='1.1' fill='none'/>
+              <circle cx='12' cy='11' r='2' fill='%23facc15'/>
+            </svg>"
+              alt="Blimunda"
+            />
+            <div style="text-align: left">
+              <div style="font-weight: 700">Blimunda Sete-Luas</div>
+              <div class="meta">Visão das vontades humanas</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div id="materiaisArea" style="display: none">
+            <h5>Materiais da Passarola</h5>
+            <div class="progress mb-2">
+              <div
+                id="barraMateriais"
+                class="progress-bar bg-danger"
+                style="width: 0%"
+              >
+                0%
+              </div>
+            </div>
+            <button id="btnMaterial" class="btn btn-primary w-100 mb-2">
+              Comprar material (20 moedas)
+            </button>
+          </div>
+
+          <div id="vontadesArea" style="display: none">
+            <h5>Vontades da Passarola</h5>
+            <div class="progress mb-2">
+              <div
+                id="barraVontades"
+                class="progress-bar bg-info"
+                style="width: 0%"
+              >
+                0%
+              </div>
+            </div>
+            <button id="btnVontade" class="btn btn-info w-100 mb-2">
+              Recolher vontade
+            </button>
+            <button id="btnComida" class="btn btn-secondary w-100 mb-2">
+              Comprar refeição (50 moedas)
+            </button>
+          </div>
+
+          <button
+            id="btnVoar"
+            class="btn btn-danger w-100"
+            style="display: none"
+          >
+            VOAR ✈️
+          </button>
+
+          <hr />
+
+          <h5 class="historia">História</h5>
+          <div class="mt-2 text-start">
+            <button id="histPadre" class="btn btn-light w-100 mb-2">
+              História do Padre Bartolomeu
+            </button>
+            <button id="histBaltasar" class="btn btn-light w-100 mb-2" disabled>
+              História de Baltasar
+            </button>
+            <button id="histBlimunda" class="btn btn-light w-100 mb-2" disabled>
+              História de Blimunda
+            </button>
+            <div id="histTexto" class="mt-2"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      let moedas = 0;
+      let cliques = 0;
+
+      let progressoMateriais = 0;
+      let progressoVontades = 0;
+
+      let baltasar = false;
+      let blimunda = false;
+
+      let cliquesPorPercent = 10;
+
+      const moedasTxt = document.getElementById("moedas");
+      const cliquesTxt = document.getElementById("cliques");
+      const barraMateriais = document.getElementById("barraMateriais");
+      const barraVontades = document.getElementById("barraVontades");
+      const materiaisArea = document.getElementById("materiaisArea");
+      const vontadesArea = document.getElementById("vontadesArea");
+      const btnVoar = document.getElementById("btnVoar");
+      const histTexto = document.getElementById("histTexto");
+
+      const cardBaltasar = document.getElementById("cardBaltasar");
+      const cardBlimunda = document.getElementById("cardBlimunda");
+      const cardPadre = document.getElementById("cardPadre");
+
+      function playClick() {
+        const audio = new Audio(
+          "https://www.soundjay.com/buttons/sounds/button-16.mp3",
+        );
+        audio.volume = 0.35;
+        audio.play().catch(() => {});
+      }
+
+      function atualizarUI() {
+        moedasTxt.innerText = moedas;
+        cliquesTxt.innerText = cliques;
+
+        cardBaltasar.classList.toggle("unlocked", baltasar);
+        cardBaltasar.classList.toggle("locked", !baltasar);
+        cardBlimunda.classList.toggle("unlocked", blimunda);
+        cardBlimunda.classList.toggle("locked", !blimunda);
+
+        if (baltasar) cardBaltasar.style.transform = "scale(1.02)";
+        if (blimunda) cardBlimunda.style.transform = "scale(1.02)";
+
+        materiaisArea.style.display = baltasar ? "block" : "none";
+        vontadesArea.style.display = blimunda ? "block" : "none";
+
+        document.getElementById("histBaltasar").disabled = !baltasar;
+        document.getElementById("histBlimunda").disabled = !blimunda;
+      }
+
+      document.getElementById("btnMoeda").onclick = () => {
+        moedas++;
+        if (baltasar) moedas += 1;
+        playClick();
+        atualizarUI();
+      };
+
+      document.getElementById("btnBaltasar").onclick = () => {
+        if (moedas >= 50 && !baltasar) {
+          moedas -= 50;
+          baltasar = true;
+          const btn = document.getElementById("btnBaltasar");
+          btn.classList.remove("btn-outline-light");
+          btn.classList.add("btn-success");
+          btn.innerText = "Baltasar desbloqueado";
+          histTexto.innerText =
+            "Baltasar Sete-Sóis, ex-soldado maneta, encontra no trabalho da Passarola um novo rumo para a sua vida. " +
+            "Ele traz a força do corpo, o conhecimento da madeira e do ferro, e representa todos aqueles que constroem o mundo mas raramente são lembrados. " +
+            "Sem o esforço silencioso de Baltasar, o sonho do Padre nunca sairia do chão.";
+          atualizarUI();
+        }
+      };
+
+      document.getElementById("btnBlimunda").onclick = () => {
+        if (moedas >= 100 && !blimunda) {
+          moedas -= 100;
+          blimunda = true;
+          const btn = document.getElementById("btnBlimunda");
+          btn.classList.remove("btn-outline-light");
+          btn.classList.add("btn-success");
+          btn.innerText = "Blimunda desbloqueada";
+          histTexto.innerText =
+            "Blimunda Sete-Luas, com o seu olhar capaz de ver aquilo que ninguém vê, recolhe as vontades humanas que alimentam a Passarola. " +
+            "Ela é a ponte entre o visível e o invisível, entre o corpo que constrói e o desejo que sustenta o sonho. " +
+            "Graças a Blimunda, a máquina deixa de ser só madeira e cordas: passa a ser feita de esperança.";
+          atualizarUI();
+        }
+      };
+
+      document.getElementById("btnMaterial").onclick = () => {
+        if (moedas >= 20 && progressoMateriais < 100) {
+          moedas -= 20;
+          progressoMateriais += 15;
+          if (progressoMateriais > 100) progressoMateriais = 100;
+          barraMateriais.style.width = progressoMateriais + "%";
+          barraMateriais.innerText = progressoMateriais + "%";
+          playClick();
+          verificarVoo();
+          atualizarUI();
+        }
+      };
+
+      document.getElementById("btnVontade").onclick = () => {
+        cliques++;
+        if (cliques >= cliquesPorPercent && progressoVontades < 100) {
+          cliques = 0;
+          progressoVontades++;
+          barraVontades.style.width = progressoVontades + "%";
+          barraVontades.innerText = progressoVontades + "%";
+          verificarVoo();
+        }
+        playClick();
+        atualizarUI();
+      };
+
+      document.getElementById("btnComida").onclick = () => {
+        if (moedas >= 50) {
+          moedas -= 50;
+          cliquesPorPercent = Math.max(1, Math.floor(cliquesPorPercent / 2));
+          histTexto.innerText =
+            "Ao alimentar Blimunda, as vontades tornam-se mais leves: cada clique vale mais na construção do sonho.";
+          playClick();
+          atualizarUI();
+        }
+      };
+
+      function verificarVoo() {
+        if (progressoMateriais >= 100 && progressoVontades >= 100) {
+          btnVoar.style.display = "block";
+        }
+      }
+
+      btnVoar.onclick = () => {
+        alert(
+          "A Passarola simboliza a curiosidade humana e a razão, representando a liberdade de pensamento e a fuga à opressão da Igreja e do rei. É uma metáfora da vitória da imaginação sobre os dogmas e uma utopia coletiva, realizada pela união de Bartolomeu, Baltasar e Blimunda, em contraste com o Convento de Mafra, construído com o sofrimento do povo.",
+        );
+      };
+
+      document.getElementById("histPadre").onclick = () => {
+        histTexto.innerText =
+          "Padre Bartolomeu de Gusmão, jesuíta e inventor, ousa imaginar uma máquina capaz de desafiar a gravidade e o poder terreno. " +
+          "Enquanto a corte desconfia e a Inquisição observa, ele constrói a Passarola em segredo, guiado pela razão e pela fé num futuro diferente. " +
+          "Na sua figura, o romance mostra o choque entre o saber científico e os dogmas que tentam aprisionar qualquer tentativa de mudança.";
+      };
+
+      document.getElementById("histBaltasar").onclick = () => {
+        histTexto.innerText =
+          "Baltasar Sete-Sóis carrega as marcas da guerra no corpo e na memória. " +
+          "Ao lado de Blimunda e do Padre Bartolomeu, ele transforma a sua falta — a mão perdida — em gesto de criação, ajudando a erguer cada parte da Passarola. " +
+          "É através dele que o romance mostra a dignidade do povo, que constrói palácios, conventos e máquinas maravilhosas sem nunca ver o próprio nome gravado na pedra.";
+      };
+
+      document.getElementById("histBlimunda").onclick = () => {
+        histTexto.innerText =
+          "Blimunda Sete-Luas, filha de uma mulher perseguida pela Inquisição, aprende cedo que o mundo esconde mais do que mostra. " +
+          "O seu dom de ver as vontades permite-lhe recolher aquilo que move secretamente cada pessoa: medo, esperança, desejo. " +
+          "Ao colocar essas vontades dentro da Passarola, Blimunda faz com que o voo seja não apenas físico, mas também espiritual e coletivo.";
+      };
+
+      atualizarUI();
+    </script>
+    <footer class="page-footer"></footer>
+  </body>
+</html>
